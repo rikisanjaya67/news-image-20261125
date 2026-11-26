@@ -19,6 +19,11 @@ os.makedirs(OUT_DIR, exist_ok=True)
 # entry.png is a JPEG (first bytes tell it apart); the bounty keeps the
 # name entry.png for either format. The copy is byte for byte, so the
 # output never depends on the time or the machine it runs on.
-shutil.copyfile(os.path.join(HERE, "entry.png"),
-                os.path.join(OUT_DIR, "entry.png"))
-print("wrote", os.path.join(OUT_DIR, "entry.png"))
+src = os.path.join(HERE, "entry.png")
+dst = os.path.join(OUT_DIR, "entry.png")
+shutil.copyfile(src, dst)
+# Verify the copy: same size as the source, so a partial write can never
+# pass silently. The check is deterministic — no time or randomness.
+if os.path.getsize(dst) != os.path.getsize(src):
+    raise SystemExit("entry.png copy is incomplete")
+print("wrote", dst, os.path.getsize(dst), "bytes")
